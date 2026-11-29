@@ -8,6 +8,7 @@ import {
   isValidTamilNaduPincode,
   resolveAuthoritativeCart,
   calculateCheckoutTotals,
+  calculateDeliveryCharge,
 } from '../utils/pricing.js';
 import {
   generateNathanOrderId,
@@ -40,8 +41,8 @@ router.post('/create-order', protectUserOptional, async (req, res) => {
     let orderAmount = Number(Number(amount).toFixed(2));
 
     if (Array.isArray(items) && items.length > 0) {
-      const { subtotal } = await resolveAuthoritativeCart(items, defaultProductsData);
-      const totals = calculateCheckoutTotals(subtotal);
+      const { verifiedItems, subtotal } = await resolveAuthoritativeCart(items, defaultProductsData);
+      const totals = calculateCheckoutTotals(subtotal, verifiedItems);
       orderAmount = totals.finalTotal;
     }
 
@@ -186,12 +187,16 @@ router.post('/verify', protectUserOptional, async (req, res) => {
 
     const paidAmount = Number(cfOrder.order_amount) || 439;
     let verifiedItems = orderDetails?.items || [];
-    let resolvedSubtotal = Math.max(0, paidAmount - STANDARD_DELIVERY_CHARGE);
+    let resolvedDeliveryCharge = verifiedItems.length > 0
+      ? calculateDeliveryCharge(verifiedItems)
+      : STANDARD_DELIVERY_CHARGE;
+    let resolvedSubtotal = Math.max(0, paidAmount - resolvedDeliveryCharge);
 
     if (Array.isArray(orderDetails?.items) && orderDetails.items.length > 0) {
       const cartResult = await resolveAuthoritativeCart(orderDetails.items, defaultProductsData);
       verifiedItems = cartResult.verifiedItems;
       resolvedSubtotal = cartResult.subtotal;
+      resolvedDeliveryCharge = calculateDeliveryCharge(verifiedItems);
     }
 
     const paidTimestamp = successfulPayment?.payment_completion_time
@@ -216,13 +221,13 @@ router.post('/verify', protectUserOptional, async (req, res) => {
       items: verifiedItems,
       pricing: {
         subtotal: resolvedSubtotal,
-        shippingFee: STANDARD_DELIVERY_CHARGE,
+        shippingFee: resolvedDeliveryCharge,
         codFee: 0,
         discount: 0,
         totalAmount: paidAmount,
       },
       paymentMethod: 'Prepaid',
-      deliveryCharge: STANDARD_DELIVERY_CHARGE,
+      deliveryCharge: resolvedDeliveryCharge,
       codFee: 0,
       finalTotal: paidAmount,
       payment: {

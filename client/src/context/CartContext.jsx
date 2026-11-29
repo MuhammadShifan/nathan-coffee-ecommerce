@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { safeLocalStorage, safeGetJSON, safeSetJSON } from '../utils/storage';
+import { calculateDeliveryCharge, calculateTotalWeightGrams } from '../utils/delivery';
 
 const CartContext = createContext();
 
@@ -105,7 +106,8 @@ export const CartProvider = ({ children }) => {
 
   const totalItemsCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const shippingFee = subtotal === 0 ? 0 : 40;
+  const totalWeightGrams = calculateTotalWeightGrams(cartItems);
+  const shippingFee = calculateDeliveryCharge(cartItems);
   const grandTotal = subtotal + shippingFee;
 
   return (
@@ -120,6 +122,7 @@ export const CartProvider = ({ children }) => {
         clearCart,
         totalItemsCount,
         subtotal,
+        totalWeightGrams,
         shippingFee,
         grandTotal,
         toastMessage,

@@ -14,6 +14,7 @@ const CartDrawer = () => {
     updateQuantity,
     removeFromCart,
     subtotal,
+    totalWeightGrams,
     shippingFee,
     grandTotal,
     totalItemsCount,
@@ -180,9 +181,14 @@ const CartDrawer = () => {
                       <span>Subtotal</span>
                       <span className="font-semibold text-brand-coffee-950">₹{subtotal}</span>
                     </div>
-                    <div className="flex justify-between">
-                      <span>Shipping Fee</span>
-                      <span className="font-semibold text-brand-coffee-950">₹{shippingFee}</span>
+                    <div className="space-y-0.5">
+                      <div className="flex justify-between">
+                        <span>Shipping Fee</span>
+                        <span className="font-semibold text-brand-coffee-950">₹{shippingFee}</span>
+                      </div>
+                      <p className="text-[10px] text-brand-coffee-500">
+                        ₹40 per kg (Total weight: {(totalWeightGrams / 1000).toFixed(2)} kg)
+                      </p>
                     </div>
                     <div className="flex justify-between text-sm font-black text-brand-coffee-950 pt-2 border-t border-brand-coffee-200">
                       <span>Final Total:</span>

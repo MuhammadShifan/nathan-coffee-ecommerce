@@ -26,10 +26,10 @@ import { useAuth } from '../context/AuthContext';
 import { safeLocalStorage, safeSessionStorage, safeGetJSON, safeSetJSON } from '../utils/storage';
 import api from '../services/api';
 import { initiateCashfreeCheckout } from '../services/cashfree';
+import { calculateDeliveryCharge, calculateTotalWeightGrams } from '../utils/delivery';
 import SEOMeta from '../components/SEOMeta';
 
 const BASE_PRODUCT_PRICE = 399;
-const STANDARD_DELIVERY_CHARGE = 40;
 const INDIA_POST_PINCODE_API = 'https://api.postalpincode.in/pincode';
 const TAMIL_NADU_PINCODE_FALLBACK_REGEX = /^6[0-4][0-9]{4}$/;
 
@@ -68,7 +68,8 @@ const CheckoutPage = () => {
     (sum, item) => sum + (Number(item.price) || BASE_PRODUCT_PRICE) * (Number(item.quantity) || 1),
     0
   );
-  const deliveryCharge = checkoutItems.length > 0 ? STANDARD_DELIVERY_CHARGE : 0;
+  const totalWeightGrams = calculateTotalWeightGrams(checkoutItems);
+  const deliveryCharge = calculateDeliveryCharge(checkoutItems);
   const finalTotal = subtotal + deliveryCharge;
 
   const [formData, setFormData] = useState({
@@ -837,9 +838,14 @@ const CheckoutPage = () => {
                   <span>Subtotal:</span>
                   <span className="font-bold text-brand-coffee-950">₹{subtotal}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span>Delivery Charge:</span>
-                  <span className="font-bold text-brand-coffee-950">₹{deliveryCharge}</span>
+                <div className="space-y-0.5">
+                  <div className="flex justify-between">
+                    <span>Delivery Charge:</span>
+                    <span className="font-bold text-brand-coffee-950">₹{deliveryCharge}</span>
+                  </div>
+                  <p className="text-[10px] text-brand-coffee-500">
+                    ₹40 per kg (Total weight: {(totalWeightGrams / 1000).toFixed(2)} kg)
+                  </p>
                 </div>
                 <div className="flex justify-between text-base font-black text-brand-coffee-950 pt-3 border-t border-brand-coffee-200">
                   <span>Final Total:</span>

@@ -45,7 +45,7 @@ router.post('/checkout', protectUserOptional, async (req, res) => {
     }
 
     const { verifiedItems, subtotal } = await resolveAuthoritativeCart(items, defaultProductsData);
-    const totals = calculateCheckoutTotals(subtotal);
+    const totals = calculateCheckoutTotals(subtotal, verifiedItems);
 
     const origin = req.headers.origin || `${req.protocol}://${req.get('host')}`;
     const { orderData } = await createCashfreeOrder({
@@ -109,7 +109,7 @@ router.post('/', protectUserOptional, async (req, res) => {
     }
 
     const { verifiedItems, subtotal } = await resolveAuthoritativeCart(items, defaultProductsData);
-    const totals = calculateCheckoutTotals(subtotal);
+    const totals = calculateCheckoutTotals(subtotal, verifiedItems);
 
     const effectiveUserId = await resolveEffectiveUserId({
       reqUser: req.user,
