@@ -6,6 +6,7 @@ import CartDrawer from './components/CartDrawer';
 import Toast from './components/Toast';
 import AuthModal from './components/AuthModal';
 import ScrollToTop from './components/ScrollToTop';
+import ChatWidget from './components/ChatWidget';
 
 import HomePage from './pages/HomePage';
 
@@ -128,6 +129,7 @@ const App = () => {
       </main>
 
       {!isAdminRoute && <Footer />}
+      {!isAdminRoute && <ChatWidget />}
     </div>
   );
 };
