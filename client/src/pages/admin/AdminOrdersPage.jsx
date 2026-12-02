@@ -14,6 +14,8 @@ import {
   Save,
   User,
   AlertCircle,
+  X,
+  MapPin,
 } from 'lucide-react';
 import api from '../../services/api';
 import AdminLayout from '../../components/AdminLayout';
@@ -27,6 +29,18 @@ const AdminOrdersPage = () => {
   const [trackingUpdates, setTrackingUpdates] = useState({});
   const [notification, setNotification] = useState(null);
   const [fetchError, setFetchError] = useState(null);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+
+  useEffect(() => {
+    if (!selectedOrder) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedOrder(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedOrder]);
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -282,7 +296,11 @@ const AdminOrdersPage = () => {
                     )}.`;
 
                     return (
-                      <tr key={order._id} className="hover:bg-brand-pink-50/20 transition-colors">
+                      <tr
+                        key={order._id}
+                        onClick={() => setSelectedOrder(order)}
+                        className="hover:bg-brand-pink-50/40 cursor-pointer transition-colors"
+                      >
                         <td className="p-4 font-mono font-bold text-brand-coffee-950">
                           <div className="text-brand-pink-700 font-extrabold">{order.orderId}</div>
                           <div className="text-[10px] font-sans text-brand-coffee-500 font-normal mt-0.5">
@@ -364,6 +382,7 @@ const AdminOrdersPage = () => {
                               type="text"
                               placeholder="Tracking #"
                               value={currentTracking}
+                              onClick={(e) => e.stopPropagation()}
                               onChange={(e) => handleTrackingChange(order._id, e.target.value)}
                               className="w-28 px-1.5 py-0.5 bg-brand-coffee-50 border border-brand-coffee-200 rounded text-[10px] font-mono text-brand-coffee-800 focus:outline-none focus:border-brand-pink-500"
                             />
@@ -378,6 +397,7 @@ const AdminOrdersPage = () => {
                           <div className="flex items-center gap-1.5">
                             <select
                               value={currentStatus}
+                              onClick={(e) => e.stopPropagation()}
                               onChange={(e) => handleStatusSelectChange(order._id, e.target.value)}
                               className="bg-brand-coffee-50 border border-brand-coffee-200 text-brand-coffee-900 text-xs font-bold rounded-lg px-2 py-1 focus:ring-1 focus:ring-brand-pink-500 focus:outline-none"
                             >
@@ -390,7 +410,10 @@ const AdminOrdersPage = () => {
 
                             {hasChanged && (
                               <button
-                                onClick={() => handleSaveStatus(order._id)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSaveStatus(order._id);
+                                }}
                                 className="p-1.5 bg-brand-pink-600 hover:bg-brand-pink-700 text-white rounded-lg text-xs font-bold shadow transition-all"
                                 title="Save status to DB"
                               >
@@ -404,6 +427,7 @@ const AdminOrdersPage = () => {
                           <div className="flex items-center justify-center gap-1.5">
                             <a
                               href={`tel:${customerPhone}`}
+                              onClick={(e) => e.stopPropagation()}
                               className="p-1.5 bg-brand-pink-50 hover:bg-brand-pink-100 text-brand-pink-600 rounded-lg transition-colors"
                               title="Direct Phone Call"
                             >
@@ -413,6 +437,7 @@ const AdminOrdersPage = () => {
                               href={whatsappLink}
                               target="_blank"
                               rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
                               className="p-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 rounded-lg transition-colors"
                               title="Direct WhatsApp Notification"
                             >
@@ -429,6 +454,94 @@ const AdminOrdersPage = () => {
           </div>
         </div>
       </div>
+
+      {selectedOrder && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+          onClick={() => setSelectedOrder(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Customer Details"
+        >
+          <div
+            className="bg-white rounded-3xl p-6 sm:p-7 max-w-md w-full border border-brand-coffee-200 shadow-2xl space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-brand-coffee-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-brand-pink-50 border border-brand-pink-200 flex items-center justify-center text-brand-pink-600">
+                  <User className="w-4 h-4" />
+                </div>
+                <h3 className="text-base font-extrabold text-brand-coffee-950">
+                  Customer Details
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedOrder(null)}
+                className="p-1.5 rounded-xl text-brand-coffee-400 hover:text-brand-coffee-700 hover:bg-brand-coffee-50 transition-colors"
+                aria-label="Close modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4 text-xs">
+              <div className="p-3.5 rounded-2xl bg-brand-coffee-50/70 border border-brand-coffee-100 space-y-1">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-brand-pink-700 block">
+                  Customer Name
+                </span>
+                <p className="text-sm font-bold text-brand-coffee-950 break-words leading-relaxed">
+                  {selectedOrder.customer?.name || 'Valued Customer'}
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-brand-coffee-50/70 border border-brand-coffee-100 space-y-1">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-brand-pink-700 block">
+                  Contact
+                </span>
+                <p className="text-sm font-mono font-bold text-brand-coffee-950 leading-relaxed">
+                  {(() => {
+                    const digits = String(
+                      selectedOrder.customer?.phone || selectedOrder.userId?.mobileNumber || ''
+                    )
+                      .replace(/\D/g, '')
+                      .slice(-10);
+                    return digits ? `+91 ${digits}` : 'N/A';
+                  })()}
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-brand-coffee-50/70 border border-brand-coffee-100 space-y-1">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-brand-pink-700 flex items-center gap-1">
+                  <MapPin className="w-3 h-3" />
+                  <span>Delivery Address</span>
+                </span>
+                {selectedOrder.customer?.address ? (
+                  <p className="text-xs sm:text-sm font-medium text-brand-coffee-900 break-words leading-relaxed">
+                    {[
+                      selectedOrder.customer.address.doorNo,
+                      selectedOrder.customer.address.street,
+                      selectedOrder.customer.address.landmark,
+                      selectedOrder.customer.address.city,
+                      selectedOrder.customer.address.state,
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                    {selectedOrder.customer.address.pincode
+                      ? ` - ${selectedOrder.customer.address.pincode}`
+                      : ''}
+                  </p>
+                ) : (
+                  <p className="text-xs text-brand-coffee-400 italic leading-relaxed">
+                    Address unavailable
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </AdminLayout>
   );
 };
