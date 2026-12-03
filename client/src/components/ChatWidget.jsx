@@ -242,7 +242,7 @@ const ChatWidget = () => {
     <>
       {isOpen && (
         <div
-          className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[380px] max-h-[80vh] bg-white rounded-3xl border border-brand-coffee-200 shadow-2xl flex flex-col overflow-hidden"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[85vw] max-w-[330px] sm:w-[350px] sm:max-w-[350px] h-[68vh] min-h-[460px] max-h-[580px] sm:h-[540px] bg-white rounded-3xl border border-brand-coffee-200 shadow-2xl flex flex-col overflow-hidden"
           role="dialog"
           aria-label="Nathan Coffee AI Assistant"
         >
