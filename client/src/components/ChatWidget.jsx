@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 import { X, Send } from 'lucide-react';
 import api from '../services/api';
 
@@ -199,10 +200,16 @@ const ChatWidget = () => {
     setIsTyping(true);
 
     try {
-      const res = await api.post('/api/chat', {
+      const payload = {
         message: trimmed,
         history: historyForApi,
-      });
+      };
+      const res = import.meta.env.DEV
+        ? await api.post('/api/chat', payload)
+        : await axios.post('/api/chat', payload, {
+            headers: { 'Content-Type': 'application/json' },
+            timeout: 30000,
+          });
 
       if (res.data?.success && res.data?.reply) {
         setMessages((prev) => [...prev, { role: 'model', text: res.data.reply }]);

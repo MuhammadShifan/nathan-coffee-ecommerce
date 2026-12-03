@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@cashfreepayments/cashfree-js": "^1.0.7",
+    "@google/genai": "^3.7.0",
     "@hello-pangea/dnd": "^18.0.1",
     "axios": "^1.8.4",
     "canvas-confetti": "^1.9.4",
